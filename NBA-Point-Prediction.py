@@ -1,28 +1,67 @@
 import pandas as pd
-from nba_api.stats.static import players, teams
+import os
+from nba_api.stats.static import players
 from nba_api.stats.endpoints import playergamelog
+from nba_api.stats.endpoints import leaguegamelog
+
+# Close all excel files related to this project before running, or else an error will occur!
+
+# Gets league data for 24-25, 25-26, 26-27 seasons
+def get_szn_data(szn):
+    path = f"Season Data/{szn}.csv"
+    if os.path.exists(path):
+        return pd.read_csv(path)
+    szn = leaguegamelog.LeagueGameLog(season=szn, player_or_team_abbreviation='P').get_data_frames()[0]
+    os.makedirs('Season Data', exist_ok=True)
+    szn.to_csv(path, index=False)
+    return szn
+
+frames = []
+seasons = ['2024-25', '2025-26', '2026-27']
+for s in seasons:
+    df = get_szn_data(s)
+    df['Season'] = s
+    frames.append(df)
+
+league_data = pd.concat(frames, ignore_index=True)
+league_data['GAME_DATE'] = pd.to_datetime(league_data['GAME_DATE']) # Converts into real dates for pandas to understand
+league_data = league_data.sort_values(['PLAYER_ID', 'SEASON', 'GAME_DATE']).reset_index(drop=True)
+
+# Creating global variables
+player_name = 0
+player_id = 0
+player_stats = 0
 
 # Obtaining player's information
-while True:
-    # Getting player from user
-    player = input("Enter a player's full name you'd like to predict: ")
-    player_info = players.find_players_by_full_name(player)
+def get_player(player):
+    while True:
+        # Getting player from user
+        player_info = players.find_players_by_full_name(player)
 
-    if player_info != []:
-        player_name = player_info[0]['full_name']
-        player_id = player_info[0]['id']
-        break
-    else:
-        print('Invalid player name, input again')
+        if player_info != []:
+            global player_name
+            global player_id
+            player_name = player_info[0]['full_name']
+            player_id = player_info[0]['id']
+            break
+        else:
+            print('Invalid player name, input again')
 
-# Formatting player's current season stats (Up to date)
-player_stats = playergamelog.PlayerGameLog(player_id=player_id, season='2026-27')
+player = input("Enter a player's full name you'd like to predict: ")
+get_player(player)
+
+# Formatting player's most recent completed season stats
+player_stats = playergamelog.PlayerGameLog(player_id=player_id, season='2025-26')
 player_stats = player_stats.get_data_frames()[0]
 player_stats.to_excel("Player's Stats.xlsx", index=False)
 
-# Obtaining player's avg points from overall season/last 5 games
+'''# Obtaining player's avg points from completed season/last 5 games
+game_date = player_stats.GAME_DATE.iloc[:]
+actual_pts = player_stats.PTS.iloc[:]
 season_avg = player_stats.PTS.iloc[:].mean()
 last_5_avg = player_stats.PTS.iloc[0:5].mean()
 
-avg_scores = pd.DataFrame({'Last 5 Games Avg': [last_5_avg], 'Current Season Avg': [season_avg]}, index=[player_name])
-print(avg_scores)
+avg_scores = pd.DataFrame({'Game Date': [game_date], 'Actual Points': [actual_pts], \
+'Last 5 Games Avg': [last_5_avg], 'Recent Season Avg': [season_avg]}, index=[player_name])
+
+avg_scores.to_excel('Results.xlsx', index=False)'''
