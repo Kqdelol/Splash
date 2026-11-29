@@ -54,8 +54,13 @@ def get_player():
 
 get_player()
 
+# Gets player's stats from league_data for that certain player
 player_stats = league_data.loc[league_data.PLAYER_ID.isin(player_id)]
 player_stats.to_excel("Player's Stats.xlsx", index=False)
+
+
+results = pd.DataFrame({'Season ID', 'Game Date', 'Actual Points', 'Last 5 Games Avg', 'Season avgs'})
+print(results)
 
 # Formatting player's most recent completed season stats
 '''player_stats = playergamelog.PlayerGameLog(player_id=player_id, season='2025-26')
