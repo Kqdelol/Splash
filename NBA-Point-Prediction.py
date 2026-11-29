@@ -7,9 +7,9 @@ from nba_api.stats.endpoints import leaguegamelog
 # Close all excel files related to this project before running, or else an error will occur!
 
 # Gets league data for 24-25, 25-26, 26-27 seasons
-def get_szn_data(szn):
+def get_szn_data(szn, refresh=False):
     path = f"Season Data/{szn}.csv"
-    if os.path.exists(path):
+    if os.path.exists(path) and not refresh:
         return pd.read_csv(path)
     szn = leaguegamelog.LeagueGameLog(season=szn, player_or_team_abbreviation='P').get_data_frames()[0]
     os.makedirs('Season Data', exist_ok=True)
@@ -19,7 +19,7 @@ def get_szn_data(szn):
 frames = []
 seasons = ['2024-25', '2025-26', '2026-27']
 for s in seasons:
-    df = get_szn_data(s)
+    df = get_szn_data(s, refresh=(s == '2026-27'))
     df['Season'] = s
     frames.append(df)
 
