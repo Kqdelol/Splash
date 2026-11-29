@@ -29,37 +29,40 @@ for s in seasons:
 # Creates new concatenated list
 league_data = pd.concat(frames, ignore_index=True)
 league_data['GAME_DATE'] = pd.to_datetime(league_data['GAME_DATE']) # Converts into real dates for pandas to understand
-league_data = league_data.sort_values(['PLAYER_ID', 'SEASON_ID', 'GAME_DATE']).reset_index(drop=True) # Sorts player_id, season_id, and game_date in alphabetical/chronological order
+league_data = league_data.sort_values(['PLAYER_ID', 'SEASON_ID', 'GAME_DATE']).reset_index(drop=True) # Sorts player_id, season_id, and game_date in alphabetical/chronological order (oldest to newest)
+league_data.to_excel('League Data.xlsx', index=False)
 
 # Creating global variables
 player_name = 0
-player_id = 0
-player_stats = 0
+player_id = []
 
 # Obtaining player's information
-def get_player(player):
+def get_player():
     while True:
         # Getting player from user
+        player = input("Enter a player's full name you'd like to predict: ")
         player_info = players.find_players_by_full_name(player)
 
         if player_info != []:
             global player_name
             global player_id
             player_name = player_info[0]['full_name']
-            player_id = player_info[0]['id']
+            player_id.append(player_info[0]['id'])
             break
         else:
             print('Invalid player name, input again')
 
-player = input("Enter a player's full name you'd like to predict: ")
-get_player(player)
+get_player()
+
+player_stats = league_data.loc[league_data.PLAYER_ID.isin(player_id)]
+player_stats.to_excel("Player's Stats.xlsx", index=False)
 
 # Formatting player's most recent completed season stats
-player_stats = playergamelog.PlayerGameLog(player_id=player_id, season='2025-26')
+'''player_stats = playergamelog.PlayerGameLog(player_id=player_id, season='2025-26')
 player_stats = player_stats.get_data_frames()[0]
 player_stats.to_excel("Player's Stats.xlsx", index=False)
 
-'''# Obtaining player's avg points from completed season/last 5 games
+# Obtaining player's avg points from completed season/last 5 games
 game_date = player_stats.GAME_DATE.iloc[:]
 actual_pts = player_stats.PTS.iloc[:]
 season_avg = player_stats.PTS.iloc[:].mean()
