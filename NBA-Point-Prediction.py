@@ -9,13 +9,16 @@ from nba_api.stats.endpoints import leaguegamelog
 # Gets league data for 24-25, 25-26, 26-27 seasons
 def get_szn_data(szn, refresh=False):
     path = f"Season Data/{szn}.csv"
+    # Checks if the data already exists in path
     if os.path.exists(path) and not refresh:
         return pd.read_csv(path)
+    # Creates new data spreadsheet
     szn = leaguegamelog.LeagueGameLog(season=szn, player_or_team_abbreviation='P').get_data_frames()[0]
     os.makedirs('Season Data', exist_ok=True)
     szn.to_csv(path, index=False)
     return szn
 
+# Iterates through each season and combines them into one list
 frames = []
 seasons = ['2024-25', '2025-26', '2026-27']
 for s in seasons:
@@ -23,9 +26,10 @@ for s in seasons:
     df['Season'] = s
     frames.append(df)
 
+# Creates new concatenated list
 league_data = pd.concat(frames, ignore_index=True)
 league_data['GAME_DATE'] = pd.to_datetime(league_data['GAME_DATE']) # Converts into real dates for pandas to understand
-league_data = league_data.sort_values(['PLAYER_ID', 'SEASON', 'GAME_DATE']).reset_index(drop=True)
+league_data = league_data.sort_values(['PLAYER_ID', 'SEASON_ID', 'GAME_DATE']).reset_index(drop=True) # Sorts player_id, season_id, and game_date in alphabetical/chronological order
 
 # Creating global variables
 player_name = 0
