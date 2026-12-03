@@ -2,7 +2,7 @@
 
 # Splash
 
-Hi, welcome to **Splash**, a predictive modeling study that uses game data and out-of-sample evaluation to answer the question, **"Does recent form predict NBA scoring better than the season average?"**
+Hi, welcome to **Splash**, a predictive modeling study that uses 2024-25/2025-26 season data and out-of-sample evaluation to answer the question, **"Does recent form predict NBA scoring better than the season average?"**
 
 # Background
 
