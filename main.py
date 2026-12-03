@@ -1,16 +1,16 @@
 import pandas as pd
 import os
 from nba_api.stats.static import players
-from nba_api.stats.endpoints import playergamelog
+# from nba_api.stats.endpoints import playergamelog
 from nba_api.stats.endpoints import leaguegamelog
 
-# Close all excel files related to this project before running, or else an error will occur!
+# Close all excel files related to this project before running, or else an error will occur
 
-# Gets league data for 24-25, 25-26, 26-27 seasons
-def get_szn_data(szn, refresh=False):
+# Gets league data for 24-25, 25-26 seasons
+def get_szn_data(szn):
     path = f"Season Data/{szn}.csv"
     # Checks if the data already exists in path
-    if os.path.exists(path) and not refresh:
+    if os.path.exists(path):
         return pd.read_csv(path)
     # Creates new data spreadsheet
     szn = leaguegamelog.LeagueGameLog(season=szn, player_or_team_abbreviation='P').get_data_frames()[0]
@@ -20,9 +20,9 @@ def get_szn_data(szn, refresh=False):
 
 # Iterates through each season and combines them into one list
 frames = []
-seasons = ['2024-25', '2025-26', '2026-27']
+seasons = ['2024-25', '2025-26']
 for s in seasons:
-    df = get_szn_data(s, refresh=(s == '2026-27'))
+    df = get_szn_data(s)
     df['Season'] = s
     frames.append(df)
 
@@ -58,22 +58,11 @@ get_player()
 player_stats = league_data.loc[league_data.PLAYER_ID.isin(player_id)]
 player_stats.to_excel("Player's Stats.xlsx", index=False)
 
-
-results = pd.DataFrame({'Season ID', 'Game Date', 'Actual Points', 'Last 5 Games Avg', 'Season avgs'})
-print(results)
-
-# Formatting player's most recent completed season stats
-'''player_stats = playergamelog.PlayerGameLog(player_id=player_id, season='2025-26')
-player_stats = player_stats.get_data_frames()[0]
-player_stats.to_excel("Player's Stats.xlsx", index=False)
-
-# Obtaining player's avg points from completed season/last 5 games
+season_id = player_stats.SEASON_ID.iloc[:]
 game_date = player_stats.GAME_DATE.iloc[:]
 actual_pts = player_stats.PTS.iloc[:]
+last_5_avg = player_stats.PTS.iloc[-5:].mean()
 season_avg = player_stats.PTS.iloc[:].mean()
-last_5_avg = player_stats.PTS.iloc[0:5].mean()
-
-avg_scores = pd.DataFrame({'Game Date': [game_date], 'Actual Points': [actual_pts], \
-'Last 5 Games Avg': [last_5_avg], 'Recent Season Avg': [season_avg]}, index=[player_name])
-
-avg_scores.to_excel('Results.xlsx', index=False)'''
+results = pd.DataFrame({'Season ID': [player_stats.SEASON_ID.iloc[:]], 'Game Date': [player_stats.GAME_DATE.iloc[:]], 'Actual Points': [player_stats.PTS.iloc[:]], \
+                        'Last 5 Games Avg': [player_stats.PTS.iloc[-5:].mean()], 'Season avgs': [player_stats.PTS.iloc[:].mean()]})
+results.to_excel('Results.xlsx', index=False)
